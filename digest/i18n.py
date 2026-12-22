@@ -47,6 +47,57 @@ STRINGS: dict[str, dict[str, str]] = {
         "agent.step_limit": "(step limit reached before finishing; narrow the task or retry)",
         "tool.no_threads": "no matching threads",
         "tool.draft_created": "draft created (not sent)",
+        "recon.header": "📮 Feishu → Gmail Reconciliation",
+        "recon.imported": (
+            "📥 Reconciled to Gmail INBOX (Whalemail/Reconciled)\n"
+            "Mailbox: {mailbox}\n"
+            "From: {sender}\n"
+            "Subject: {subject}\n"
+            "Date: {date}"
+        ),
+        "recon.gmail_spam": (
+            "🗑 Landed in Gmail {where}\n"
+            "Mailbox: {mailbox}\n"
+            "From: {sender}\n"
+            "Subject: {subject}\n"
+            "Date: {date}"
+        ),
+        "recon.feishu_spam_sensitive": (
+            "⚠️ Sensitive mail in Feishu SPAM (archived under Whalemail/Feishu-Spam)\n"
+            "Mailbox: {mailbox}\n"
+            "From: {sender}\n"
+            "Subject: {subject}\n"
+            "Date: {date}"
+        ),
+        "recon.failed": (
+            "❌ Reconcile import failed (attempt {attempts}/{max_attempts})\n"
+            "Mailbox: {mailbox}\n"
+            "From: {sender}\n"
+            "Subject: {subject}\n"
+            "Date: {date}\n"
+            "Error: {error}"
+        ),
+        "recon.exhausted": (
+            "🚨 Reconcile import exhausted ({attempts} attempts — manual check required)\n"
+            "Mailbox: {mailbox}\n"
+            "From: {sender}\n"
+            "Subject: {subject}\n"
+            "Date: {date}\n"
+            "Error: {error}"
+        ),
+        "recon.preview": "\nPreview: {preview}",
+        "recon.attachments": "\nAttachments: {attachments}",
+        "recon.failed_attachments": "\n⚠️ Failed attachments (open in Feishu Mail): {attachments}",
+        "recon.where_spam": "Spam",
+        "recon.where_trash": "Trash",
+        "recon.health_down": (
+            "🚨 whalemail reconcile consecutive failures ({count}x)\n"
+            "Last OK: {last_ok}\n"
+            "Error: {error}"
+        ),
+        "recon.health_recovered": (
+            "✅ whalemail reconcile recovered after {count} failure(s)."
+        ),
     },
     "zh": {
         "bucket.action": "要去操作",
@@ -86,6 +137,57 @@ STRINGS: dict[str, dict[str, str]] = {
         "agent.step_limit": "(达到最大步数仍未完成，请缩小任务或重试)",
         "tool.no_threads": "无匹配会话",
         "tool.draft_created": "草稿已建(未发送)",
+        "recon.header": "📮 飞书 → Gmail 补递对账",
+        "recon.imported": (
+            "📥 已原生导入 Gmail 收件箱（Whalemail/Reconciled）\n"
+            "邮箱: {mailbox}\n"
+            "发件人: {sender}\n"
+            "主题: {subject}\n"
+            "时间: {date}"
+        ),
+        "recon.gmail_spam": (
+            "🗑 邮件到达但在 Gmail {where}\n"
+            "邮箱: {mailbox}\n"
+            "发件人: {sender}\n"
+            "主题: {subject}\n"
+            "时间: {date}"
+        ),
+        "recon.feishu_spam_sensitive": (
+            "⚠️ 飞书垃圾箱发现高敏邮件（已归档至 Whalemail/Feishu-Spam）\n"
+            "邮箱: {mailbox}\n"
+            "发件人: {sender}\n"
+            "主题: {subject}\n"
+            "时间: {date}"
+        ),
+        "recon.failed": (
+            "❌ 补递导入连续失败（第 {attempts}/{max_attempts} 次，将继续重试）\n"
+            "邮箱: {mailbox}\n"
+            "发件人: {sender}\n"
+            "主题: {subject}\n"
+            "时间: {date}\n"
+            "错误: {error}"
+        ),
+        "recon.exhausted": (
+            "🚨 补递导入重试耗尽（共 {attempts} 次，请人工核查飞书原箱）\n"
+            "邮箱: {mailbox}\n"
+            "发件人: {sender}\n"
+            "主题: {subject}\n"
+            "时间: {date}\n"
+            "错误: {error}"
+        ),
+        "recon.preview": "\n正文预览: {preview}",
+        "recon.attachments": "\n附件: {attachments}",
+        "recon.failed_attachments": "\n⚠️ 以下附件未导入（请在飞书原箱下载）: {attachments}",
+        "recon.where_spam": "垃圾箱",
+        "recon.where_trash": "回收站",
+        "recon.health_down": (
+            "🚨 whalemail 对账任务连续失败（已连续 {count} 次）\n"
+            "上次成功: {last_ok}\n"
+            "错误: {error}"
+        ),
+        "recon.health_recovered": (
+            "✅ whalemail 对账任务已恢复正常（此前连续失败 {count} 次）。"
+        ),
     },
 }
 
