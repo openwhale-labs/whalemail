@@ -59,6 +59,84 @@ def test_resolve_mailboxes_auto_with_excludes():
     assert res == ["ningjing@arrway.com", "hi@noetherly.com"]
 
 
+def test_resolve_mailboxes_auto_includes_new_mailboxes_by_default():
+    feishu = _FakeFeishu(
+        mailboxes=[
+            "ningjing@arrway.com",
+            "apple.us@arrway.com",
+            "piao@arrway.com",
+            "hello@codefaster.co",
+            "brand-new@noetherly.com",
+        ]
+    )
+    res = recon.resolve_mailboxes(feishu, "auto", [])
+    assert res == [
+        "ningjing@arrway.com",
+        "apple.us@arrway.com",
+        "piao@arrway.com",
+        "hello@codefaster.co",
+        "brand-new@noetherly.com",
+    ]
+
+
+def test_alias_addressed_message_is_reconciled_and_preserves_alias_to(monkeypatch):
+    monkeypatch.setattr(recon, "gmail_status", lambda *a, **kw: "missing")
+    monkeypatch.setattr(recon.importer, "ensure_label", lambda tok, name, cache=None: f"LBL_{name}")
+    imported_calls: list[dict] = []
+
+    def fake_import(token, raw_mime, *, label_ids, **kw):
+        imported_calls.append({"label_ids": label_ids, "raw_mime": raw_mime})
+        return {"id": "gm_alias_1", "labelIds": label_ids}
+
+    monkeypatch.setattr(recon.importer, "import_message", fake_import)
+
+    full_msg = {
+        "message_id": "alias-1",
+        "smtp_message_id": "alias1@email.apple.com",
+        "internal_date": "1793778812974",
+        "head_from": {"mail_address": "appleid@id.apple.com", "name": "Apple"},
+        "to": [{"mail_address": "apple.hk@arrway.com", "name": ""}],
+        "cc": [{"mail_address": "apple.sg@arrway.com", "name": ""}],
+        "subject": "Verify your Apple Account email address",
+        "body_plain_text": "Verification code: 123456",
+        "attachments": [],
+        "message_state": 1,
+    }
+    state: dict = {}
+    stats = recon.ReconcileStats()
+    recon._process_candidate(
+        feishu=_FakeFeishu(full_msg=full_msg),
+        token="tok",
+        label_cache={},
+        state=state,
+        stats=stats,
+        mailbox="apple.us@arrway.com",
+        folder="INBOX",
+        mid="alias-1",
+        info=full_msg,
+        triage_fallback=None,
+        report_domains=[],
+        report_addresses=[],
+        now_ms=1_800_000_000_000,
+        grace_seconds=180,
+        internal_date_source="dateHeader",
+        dry_run=False,
+        seed=False,
+        backfill=True,
+        force_single=False,
+        max_attempts=6,
+    )
+    assert stats.imported == 1
+    assert state["alias-1"]["status"] == "imported"
+    assert len(imported_calls) == 1
+    raw_text = imported_calls[0]["raw_mime"].decode("utf-8", errors="replace")
+    assert "To: apple.hk@arrway.com" in raw_text
+    assert "Cc: apple.sg@arrway.com" in raw_text
+    assert "X-Whalemail-Source-Mailbox: apple.us@arrway.com" in raw_text
+    assert "INBOX" in imported_calls[0]["label_ids"]
+    assert "SENT" not in imported_calls[0]["label_ids"]
+
+
 def test_effective_window_extends_after_outage():
     now = 1_800_000_000.0
     assert recon.effective_window_hours(168, {"last_ok_ts": now - 3600}, now) == 168
